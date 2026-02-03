@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Analysis - PennyScan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --copper: #CD7F32;
+            --copper-light: #E8A85C;
+            --bg: #000;
+            --card: #0a0a0a;
+            --border: #1a1a1a;
+            --text: #fff;
+            --text-muted: #6b7280;
+            --text-dim: #374151;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        
+        header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 72rem;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+        }
+        
+        nav {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.875rem;
+        }
+        
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+        
+        nav a:hover, nav a.active { color: var(--text); }
+        
+        main { padding: 0 1.5rem 3rem; }
+        
+        .container { max-width: 72rem; margin: 0 auto; }
+        
+        h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        
+        .subtitle { color: var(--text-muted); margin-bottom: 2rem; }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+        }
+        
+        .card h3 {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .card .big {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card .big.copper { color: var(--copper); }
+        
+        .card .detail {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+        
+        .chart-section {
+            margin-bottom: 3rem;
+        }
+        
+        .chart-section h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .bar-label {
+            width: 140px;
+            font-size: 0.875rem;
+            text-align: right;
+        }
+        
+        .bar-container {
+            flex: 1;
+            height: 32px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--copper), var(--copper-light));
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 600;
+            min-width: fit-content;
+        }
+        
+        .insights {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 2rem;
+        }
+        
+        .insights h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .insight {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .insight:last-child { border-bottom: none; }
+        
+        .insight .title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .insight .desc {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+        
+        .insight .stat {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--copper);
+        }
+        
+        footer {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+        
+        footer .disclaimer {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            max-width: 48rem;
+            margin: 0 auto 1rem;
+        }
+        
+        footer .powered {
+            color: var(--text-dim);
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">PennyScan</a>
+        <nav>
+            <a href="/">Map</a>
+            <a href="/database.html">Database</a>
+            <a href="/analysis.html" class="active">Analysis</a>
+        </nav>
+    </header>
+    
+    <main>
+        <div class="container">
+            <h1>Penny Analysis</h1>
+            <p class="subtitle">Understanding America's hidden currency crisis</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3>💰 Total Lost Change</h3>
+                    <div class="big copper">$62B</div>
+                    <div class="detail">Sitting in couch cushions, jars, and forgotten places across America</div>
+                </div>
+                <div class="card">
+                    <h3>🏭 Annual Minting Cost</h3>
+                    <div class="big">$145M</div>
+                    <div class="detail">Cost to produce pennies that are worth less than they cost to make</div>
+                </div>
+                <div class="card">
+                    <h3>📊 Cost Per Penny</h3>
+                    <div class="big copper">2.72¢</div>
+                    <div class="detail">Each penny costs 2.72 cents to produce — a 172% loss</div>
+                </div>
+                <div class="card">
+                    <h3>🗑️ Annual Waste</h3>
+                    <div class="big">$85M</div>
+                    <div class="detail">Net loss to taxpayers from penny production annually</div>
+                </div>
+            </div>
+            
+            <div class="chart-section">
+                <h2>Top 10 States by Lost Change</h2>
+                <div class="bar-chart" id="top-states"></div>
+            </div>
+            
+            <div class="insights">
+                <h2>Key Insights</h2>
+                
+                <div class="insight">
+                    <div class="title">📉 The Penny Paradox</div>
+                    <div class="desc">The U.S. Mint has produced over <span class="stat">240 billion</span> pennies still in circulation, yet most Americans consider them worthless. Studies show the average American has <span class="stat">$28</span> in loose change sitting unused at home.</div>
+                </div>
+                
+                <div class="insight">
+                    <div class="title">⏱️ Time is Money</div>
+                    <div class="desc">Economists estimate that handling pennies costs the U.S. economy <span class="stat">$900 million</span> annually in lost productivity. The average cash transaction takes 2 seconds longer due to penny counting.</div>
+                </div>
+                
+                <div class="insight">
+                    <div class="title">🌍 Global Perspective</div>
+                    <div class="desc">Canada, Australia, and several European countries have eliminated their lowest-denomination coins. Canada's penny phase-out in 2013 saved taxpayers <span class="stat">$11 million</span> annually with no negative economic impact.</div>
+                </div>
+                
+                <div class="insight">
+                    <div class="title">🔄 The Hoarding Effect</div>
+                    <div class="desc">Approximately <span class="stat">40%</span> of pennies produced each year drop out of circulation immediately. They're hoarded in jars, lost in furniture, or simply thrown away — requiring constant new production.</div>
+                </div>
+                
+                <div class="insight">
+                    <div class="title">⚖️ The Zinc Reality</div>
+                    <div class="desc">Modern pennies are <span class="stat">97.5% zinc</span> with only a thin copper coating. The penny industry is effectively a subsidy to zinc mining companies, with the U.S. Mint being one of the largest zinc purchasers.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p class="disclaimer">Data estimated from national studies by Coinstar, US Mint, and Federal Reserve.</p>
+        <p class="powered">PennyScan © 2025</p>
+    </footer>
+
+    <script>
+const states = {
+    CA:{n:'California',p:39538223},TX:{n:'Texas',p:29145505},FL:{n:'Florida',p:21538187},
+    NY:{n:'New York',p:20201249},PA:{n:'Pennsylvania',p:13002700},IL:{n:'Illinois',p:12812508},
+    OH:{n:'Ohio',p:11799448},GA:{n:'Georgia',p:10711908},NC:{n:'North Carolina',p:10439388},
+    MI:{n:'Michigan',p:10077331}
+};
+
+const US_POP = 331900000, LOST = 62e9;
+
+function fmt(n) {
+    if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+    if (n >= 1e6) return '$' + (n / 1e6).toFixed(0) + 'M';
+    return '$' + n.toLocaleString();
+}
+
+const data = Object.entries(states).map(([id, s]) => ({
+    name: s.n,
+    lost: LOST * (s.p / US_POP)
+})).sort((a, b) => b.lost - a.lost);
+
+const maxLost = data[0].lost;
+
+document.getElementById('top-states').innerHTML = data.map(s => `
+    <div class="bar-row">
+        <div class="bar-label">${s.name}</div>
+        <div class="bar-container">
+            <div class="bar" style="width: ${(s.lost / maxLost * 100).toFixed(1)}%">${fmt(s.lost)}</div>
+        </div>
+    </div>
+`).join('');
+    </script>
+</body>
+</html>

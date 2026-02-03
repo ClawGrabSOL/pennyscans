@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Database - PennyScan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --copper: #CD7F32;
+            --copper-light: #E8A85C;
+            --bg: #000;
+            --card: #0a0a0a;
+            --border: #1a1a1a;
+            --text: #fff;
+            --text-muted: #6b7280;
+            --text-dim: #374151;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        
+        header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 72rem;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text);
+            text-decoration: none;
+        }
+        
+        nav {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            font-size: 0.875rem;
+        }
+        
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        nav a:hover, nav a.active {
+            color: var(--text);
+        }
+        
+        main {
+            padding: 0 1.5rem 3rem;
+        }
+        
+        .container {
+            max-width: 72rem;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: var(--text);
+            font-size: 0.875rem;
+        }
+        
+        .search-bar input::placeholder {
+            color: var(--text-dim);
+        }
+        
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--copper);
+        }
+        
+        .search-bar select {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: var(--text);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        
+        th {
+            text-align: left;
+            padding: 1rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        th:hover {
+            color: var(--text);
+        }
+        
+        th.sorted {
+            color: var(--copper);
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        tr:hover td {
+            background: rgba(205, 127, 50, 0.05);
+        }
+        
+        .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+        
+        .copper {
+            color: var(--copper);
+        }
+        
+        footer {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        footer .disclaimer {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            max-width: 48rem;
+            margin: 0 auto 1rem;
+        }
+        
+        footer .powered {
+            color: var(--text-dim);
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">PennyScan</a>
+        <nav>
+            <a href="/">Map</a>
+            <a href="/database.html" class="active">Database</a>
+            <a href="/analysis.html">Analysis</a>
+        </nav>
+    </header>
+    
+    <main>
+        <div class="container">
+            <h1>State Database</h1>
+            <p class="subtitle">Complete penny waste data for all 50 states + DC</p>
+            
+            <div class="search-bar">
+                <input type="text" id="search" placeholder="Search states...">
+                <select id="sort">
+                    <option value="name">Sort by Name</option>
+                    <option value="pop">Sort by Population</option>
+                    <option value="lost">Sort by Lost Change</option>
+                    <option value="pennies">Sort by Pennies Hoarded</option>
+                </select>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th data-sort="name" class="sorted">State ↓</th>
+                        <th data-sort="pop">Population</th>
+                        <th data-sort="lost">Est. Lost Change</th>
+                        <th data-sort="pennies">Pennies Hoarded</th>
+                        <th data-sort="percap">Per Capita</th>
+                        <th data-sort="waste">Minting Waste</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+    </main>
+    
+    <footer>
+        <p class="disclaimer">Data estimated from national studies by Coinstar, US Mint, and Federal Reserve, scaled by state population.</p>
+        <p class="powered">PennyScan © 2025</p>
+    </footer>
+
+    <script>
+const states = {
+    AL:{n:'Alabama',p:5024279},AK:{n:'Alaska',p:733391},AZ:{n:'Arizona',p:7151502},AR:{n:'Arkansas',p:3011524},
+    CA:{n:'California',p:39538223},CO:{n:'Colorado',p:5773714},CT:{n:'Connecticut',p:3605944},DE:{n:'Delaware',p:989948},
+    FL:{n:'Florida',p:21538187},GA:{n:'Georgia',p:10711908},HI:{n:'Hawaii',p:1455271},ID:{n:'Idaho',p:1839106},
+    IL:{n:'Illinois',p:12812508},IN:{n:'Indiana',p:6785528},IA:{n:'Iowa',p:3190369},KS:{n:'Kansas',p:2937880},
+    KY:{n:'Kentucky',p:4505836},LA:{n:'Louisiana',p:4657757},ME:{n:'Maine',p:1362359},MD:{n:'Maryland',p:6177224},
+    MA:{n:'Massachusetts',p:7029917},MI:{n:'Michigan',p:10077331},MN:{n:'Minnesota',p:5706494},MS:{n:'Mississippi',p:2961279},
+    MO:{n:'Missouri',p:6154913},MT:{n:'Montana',p:1084225},NE:{n:'Nebraska',p:1961504},NV:{n:'Nevada',p:3104614},
+    NH:{n:'New Hampshire',p:1377529},NJ:{n:'New Jersey',p:9288994},NM:{n:'New Mexico',p:2117522},NY:{n:'New York',p:20201249},
+    NC:{n:'North Carolina',p:10439388},ND:{n:'North Dakota',p:779094},OH:{n:'Ohio',p:11799448},OK:{n:'Oklahoma',p:3959353},
+    OR:{n:'Oregon',p:4237256},PA:{n:'Pennsylvania',p:13002700},RI:{n:'Rhode Island',p:1097379},SC:{n:'South Carolina',p:5118425},
+    SD:{n:'South Dakota',p:886667},TN:{n:'Tennessee',p:6910840},TX:{n:'Texas',p:29145505},UT:{n:'Utah',p:3271616},
+    VT:{n:'Vermont',p:643077},VA:{n:'Virginia',p:8631393},WA:{n:'Washington',p:7614893},WV:{n:'West Virginia',p:1793716},
+    WI:{n:'Wisconsin',p:5893718},WY:{n:'Wyoming',p:576851},DC:{n:'Washington D.C.',p:689545}
+};
+
+const US_POP = 331900000, LOST = 62e9, PENNIES = 240e9;
+
+function calc(p) {
+    const r = p / US_POP;
+    return {
+        lost: LOST * r,
+        pennies: PENNIES * r * 0.4,
+        waste: PENNIES * r * 0.4 * 0.027,
+        perCap: Math.round(PENNIES * r * 0.4 / p)
+    };
+}
+
+function fmt(n) {
+    if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+    if (n >= 1e6) return '$' + (n / 1e6).toFixed(0) + 'M';
+    return '$' + (n / 1e3).toFixed(0) + 'K';
+}
+
+function fmtN(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    return n.toLocaleString();
+}
+
+let data = Object.entries(states).map(([id, s]) => {
+    const st = calc(s.p);
+    return { id, name: s.n, pop: s.p, ...st };
+});
+
+let sortKey = 'name';
+let sortAsc = true;
+
+function render(filtered) {
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = filtered.map(s => `
+        <tr>
+            <td>${s.name}</td>
+            <td class="value">${s.pop.toLocaleString()}</td>
+            <td class="value copper">${fmt(s.lost)}</td>
+            <td class="value">${fmtN(s.pennies)}</td>
+            <td class="value">${s.perCap} pennies</td>
+            <td class="value copper">${fmt(s.waste)}</td>
+        </tr>
+    `).join('');
+}
+
+function sort(key) {
+    if (sortKey === key) sortAsc = !sortAsc;
+    else { sortKey = key; sortAsc = true; }
+    
+    data.sort((a, b) => {
+        let va = key === 'name' ? a.name : a[key];
+        let vb = key === 'name' ? b.name : b[key];
+        if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        return sortAsc ? va - vb : vb - va;
+    });
+    
+    document.querySelectorAll('th').forEach(th => {
+        th.classList.remove('sorted');
+        th.textContent = th.textContent.replace(/ [↑↓]$/, '');
+    });
+    const th = document.querySelector(`th[data-sort="${key}"]`);
+    th.classList.add('sorted');
+    th.textContent += sortAsc ? ' ↑' : ' ↓';
+    
+    filter();
+}
+
+function filter() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const filtered = data.filter(s => s.name.toLowerCase().includes(q));
+    render(filtered);
+}
+
+document.getElementById('search').addEventListener('input', filter);
+document.getElementById('sort').addEventListener('change', e => sort(e.target.value));
+document.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => sort(th.dataset.sort));
+});
+
+sort('name');
+    </script>
+</body>
+</html>
